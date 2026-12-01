@@ -57,8 +57,8 @@
 
 .kta-card {
     position: relative;
-    width: 5.4cm;
-    height: 8.56cm;
+    width: 56.5mm;
+    height: 88mm;
     overflow: hidden;
     font-family: Arial, Helvetica, sans-serif;
     -webkit-print-color-adjust: exact;
@@ -70,8 +70,8 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 5.4cm;
-    height: 8.56cm;
+    width: 56.5mm;
+    height: 88mm;
     z-index: 0;
 }
 
@@ -79,8 +79,8 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 5.4cm;
-    height: 8.56cm;
+    width: 56.5mm;
+    height: 88mm;
     z-index: 1;
 }
 
@@ -198,7 +198,8 @@
     <div class="info-banner">
         <strong>Format Cetak:</strong>
         <ul style="margin:0.5rem 0 0 1.5rem;">
-            <li>A4 Landscape — <strong>5 KTA per halaman</strong> (5 depan + 5 belakang)</li>
+            <li>A4 Landscape — <strong>5 anggota per halaman</strong> (5 depan + 5 belakang)</li>
+            <li>Ukuran fisik kartu: <strong>56,5 × 88 mm</strong></li>
             <li>Baris atas: <strong>DEPAN</strong> · Baris bawah: <strong>BELAKANG</strong></li>
             <li>Cetak dengan ukuran <strong>Actual Size / 100%</strong></li>
         </ul>
@@ -206,6 +207,20 @@
 
     @php
         $isPdf = false;
+
+        // Geometri preview (mm) — sama dengan PDF: kartu 56,5mm x 88mm,
+        // 5 kolom x 2 baris di A4 landscape, margin ~5mm di semua sisi.
+        $previewCardW = 56.5;
+        $previewCardH = 88.0;
+        $previewGapX  = 1.1;
+        $previewStep  = $previewCardW + $previewGapX;                 // 57,6mm
+        $previewLeft  = (297 - ((5 * $previewCardW) + (4 * $previewGapX))) / 2;
+        $previewTop   = $previewLeft;
+        $previewGapY  = 210 - (2 * $previewCardH) - (2 * $previewTop); // 23,9mm
+        $previewBackTop = $previewTop + $previewCardH + $previewGapY;
+
+        $cardScaleX = 56.5 / 54;
+        $cardScaleY = 88 / 85.6;
     @endphp
 
     {{-- 5 KTA per page: row 1 front + row 2 back --}}
@@ -228,8 +243,11 @@
                             $stempel_path = $kta['stempel_path'] ?? null;
                             $side = 'front';
                         @endphp
-                        <div style="position:absolute; left:{{ 0.5 + $i * 5.8 }}cm; top:1.2cm;">
-                            @include('print.partials.kta-card-v2')
+                        <div style="position:absolute; left:{{ round($previewLeft + $i * $previewStep, 3) }}mm; top:{{ round($previewTop, 3) }}mm;">
+                            @include('print.partials.kta-card-v2', [
+                                'cardScaleX' => $cardScaleX,
+                                'cardScaleY' => $cardScaleY,
+                            ])
                         </div>
                     @endif
                 @endforeach
@@ -248,8 +266,11 @@
                             $stempel_path = $kta['stempel_path'] ?? null;
                             $side = 'back';
                         @endphp
-                        <div style="position:absolute; left:{{ 0.5 + $i * 5.8 }}cm; top:10.1cm;">
-                            @include('print.partials.kta-card-v2')
+                        <div style="position:absolute; left:{{ round($previewLeft + $i * $previewStep, 3) }}mm; top:{{ round($previewBackTop, 3) }}mm;">
+                            @include('print.partials.kta-card-v2', [
+                                'cardScaleX' => $cardScaleX,
+                                'cardScaleY' => $cardScaleY,
+                            ])
                         </div>
                     @endif
                 @endforeach

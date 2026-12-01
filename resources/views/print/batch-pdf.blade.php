@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <title>Batch {{ $batch->batch_number }} - KTA FSPMI</title>
     <style>
+        /*
+        |--------------------------------------------------------------------------
+        | A4 LANDSCAPE - 10 KARTU PER HALAMAN
+        |--------------------------------------------------------------------------
+        | Ukuran fisik kartu : 56,5mm x 88mm
+        | Grid               : 5 kolom x 2 baris (5 depan + 5 belakang)
+        | Kertas             : A4 landscape 297mm x 210mm
+        | Margin luar        : ~5mm di semua sisi
+        |
+        | 5 kolom : 5 x 56,5mm + 4 x 1,1mm = 286,9mm  -> sisa 10,1mm (5,05mm tiap sisi)
+        | 2 baris : 2 x 88mm + interval 23,9mm = 199,9mm -> sisa 10,1mm (5,05mm atas/bawah)
+        |--------------------------------------------------------------------------
+        */
         @page {
             size: A4 landscape;
             margin: 0;
@@ -40,8 +53,8 @@
 
         .kta-card {
             position: relative;
-            width: 54mm;
-            height: 85.6mm;
+            width: 56.5mm;
+            height: 88mm;
             margin: 0;
             padding: 0;
             overflow: hidden;
@@ -54,8 +67,8 @@
             position: absolute;
             left: 0;
             top: 0;
-            width: 54mm;
-            height: 85.6mm;
+            width: 56.5mm;
+            height: 88mm;
             z-index: 0;
         }
 
@@ -63,8 +76,8 @@
             position: absolute;
             left: 0;
             top: 0;
-            width: 54mm;
-            height: 85.6mm;
+            width: 56.5mm;
+            height: 88mm;
             z-index: 1;
         }
 
@@ -192,9 +205,47 @@
 @php
     $isPdf = true;
     $mirror = $mirror ?? false;
+
+    /*
+    |--------------------------------------------------------------------------
+    | GEOMETRI HALAMAN & KARTU (mm)
+    |--------------------------------------------------------------------------
+    | Semua posisi memakai satuan fisik mm agar hasil cetak 1:1.
+    | Margin luar dibuat sama ~5mm di keempat sisi: lebar grid kolom
+    | menentukan margin horizontal, lalu sisa tinggi halaman dipakai sebagai
+    | interval antar-baris (depan <-> belakang) sehingga margin atas/bawah
+    | sama dengan margin kiri/kanan.
+    */
+    $contentWidth  = 297;   // lebar halaman A4 landscape
+    $contentHeight = 210;   // tinggi halaman A4 landscape
+
+    $cardWidth  = 56.5;
+    $cardHeight = 88.0;
+    $columnGap  = 1.1;
+
+    $gridWidth = (5 * $cardWidth) + (4 * $columnGap);   // 286.9mm
+
+    // Margin horizontal (kiri/kanan) -> dipakai juga untuk atas/bawah
+    $outerMargin = ($contentWidth - $gridWidth) / 2;    // 5.05mm
+
+    // Interval antar-baris = sisa tinggi setelah 2 kartu + margin atas/bawah
+    $rowGap = $contentHeight - (2 * $cardHeight) - (2 * $outerMargin); // 23.9mm
+
+    $gridLeft = $outerMargin;                           // 5.05mm
+    $gridTop  = $outerMargin;                           // 5.05mm
+
+    $columnStep = $cardWidth + $columnGap;              // 57.6mm
+    $frontTop   = $gridTop;
+    $backTop    = $gridTop + $cardHeight + $rowGap;     // 116.95mm
+
+    // Desain internal kartu dikalibrasi untuk 54mm x 85,6mm.
+    // Skala non-uniform ini memetakan seluruh posisi/ukuran field agar pas
+    // dengan ukuran fisik baru 56,5mm x 88mm tanpa mengubah desain.
+    $cardScaleX = $cardWidth / 54;      // 1.04630
+    $cardScaleY = $cardHeight / 85.6;   // 1.02804
 @endphp
 
-{{-- 5 KTA per page: row 1 front + row 2 back --}}
+{{-- 10 kartu per page: baris 1 = 5 depan, baris 2 = 5 belakang --}}
 @foreach($members->chunk(5) as $pageIndex => $pageMembers)
 @php $pageMembersArray = $pageMembers->values()->all(); @endphp
 <div class="page{{ $mirror ? ' page-mirror' : '' }}">
@@ -213,8 +264,11 @@
                 $stempel_path = $kta['stempel_path'] ?? null;
                 $side = 'front';
             @endphp
-            <div style="position:absolute; left:{{ 5 + $i * 57 }}mm; top:10mm;">
-                @include('print.partials.kta-card-v2')
+            <div style="position:absolute; left:{{ round($gridLeft + $i * $columnStep, 3) }}mm; top:{{ round($frontTop, 3) }}mm;">
+                @include('print.partials.kta-card-v2', [
+                    'cardScaleX' => $cardScaleX,
+                    'cardScaleY' => $cardScaleY,
+                ])
             </div>
         @endif
     @endforeach
@@ -233,8 +287,11 @@
                 $stempel_path = $kta['stempel_path'] ?? null;
                 $side = 'back';
             @endphp
-            <div class="{{ $mirror ? 'row-flip-y' : '' }}" style="position:absolute; left:{{ 5 + $i * 57 }}mm; top:105mm;">
-                @include('print.partials.kta-card-v2')
+            <div class="{{ $mirror ? 'row-flip-y' : '' }}" style="position:absolute; left:{{ round($gridLeft + $i * $columnStep, 3) }}mm; top:{{ round($backTop, 3) }}mm;">
+                @include('print.partials.kta-card-v2', [
+                    'cardScaleX' => $cardScaleX,
+                    'cardScaleY' => $cardScaleY,
+                ])
             </div>
         @endif
     @endforeach

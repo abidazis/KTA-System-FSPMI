@@ -242,6 +242,39 @@
             2
         );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | SKALA GEOMETRI KARTU (opsional)
+    |--------------------------------------------------------------------------
+    | Posisi di atas dikalibrasi untuk kartu 54mm x 85,6mm. Saat kartu dicetak
+    | dengan ukuran fisik lain (mis. 56,5mm x 88mm pada PDF batch), seluruh
+    | posisi & ukuran field diskalakan proporsional. View lain yang tidak
+    | mengirim variabel ini tetap memakai geometri 54 x 85,6mm.
+    |--------------------------------------------------------------------------
+    */
+    $cardScaleX = isset($cardScaleX) ? (float) $cardScaleX : 1.0;
+    $cardScaleY = isset($cardScaleY) ? (float) $cardScaleY : 1.0;
+
+    if ($cardScaleX !== 1.0 || $cardScaleY !== 1.0) {
+        foreach ($fieldPositions as $key => $field) {
+            if (isset($field['left'])) {
+                $fieldPositions[$key]['left'] = round($field['left'] * $cardScaleX, 3);
+            }
+            if (isset($field['top'])) {
+                $fieldPositions[$key]['top'] = round($field['top'] * $cardScaleY, 3);
+            }
+            if (isset($field['width'])) {
+                $fieldPositions[$key]['width'] = round($field['width'] * $cardScaleX, 3);
+            }
+            if (isset($field['height'])) {
+                $fieldPositions[$key]['height'] = round($field['height'] * $cardScaleY, 3);
+            }
+            if (isset($field['font_size'])) {
+                $fieldPositions[$key]['font_size'] = round($field['font_size'] * $cardScaleY, 3);
+            }
+        }
+    }
 @endphp
 
 @if($side === 'front')
