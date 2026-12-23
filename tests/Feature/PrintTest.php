@@ -185,7 +185,7 @@ class PrintTest extends TestCase
         return (int) ceil($n / 5) * 2;
     }
 
-    public function test_pdf_uses_a4_landscape_paper(): void
+    public function test_pdf_uses_20x30cm_landscape_paper(): void
     {
         $batch = $this->createBatchWithMembers(1);
 
@@ -194,14 +194,14 @@ class PrintTest extends TestCase
 
         $content = $response->getContent();
 
-        // A4 landscape in points: width 841.89, height 595.28
+        // Kertas 20 x 30 cm (200mm x 300mm), landscape -> 300mm x 200mm.
+        // Dalam points: width 850.39, height 566.93
         // DOMPDF MediaBox format: [0 0 width height]
-        // Landscape: [0 0 841.89 595.28]
-        $hasWidth = preg_match('/MediaBox\s*\[[^\]]*841(?:\.\d+)?/', $content);
-        $hasHeight = preg_match('/MediaBox\s*\[[^\]]*595(?:\.\d+)?/', $content);
+        $hasWidth = preg_match('/MediaBox\s*\[[^\]]*850(?:\.\d+)?/', $content);
+        $hasHeight = preg_match('/MediaBox\s*\[[^\]]*566(?:\.\d+)?/', $content);
 
-        $this->assertTrue((bool) $hasWidth, 'PDF should have MediaBox width ~841.89 (A4 landscape)');
-        $this->assertTrue((bool) $hasHeight, 'PDF should have MediaBox height ~595.28 (A4 landscape)');
+        $this->assertTrue((bool) $hasWidth, 'PDF should have MediaBox width ~850.39 (300mm)');
+        $this->assertTrue((bool) $hasHeight, 'PDF should have MediaBox height ~566.93 (200mm)');
     }
 
     public function test_duplex_long_edge_reverses_back_order(): void

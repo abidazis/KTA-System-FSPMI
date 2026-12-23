@@ -38,7 +38,7 @@
         <ol style="margin:0.5rem 0 0 1.5rem;">
 
             <li>
-                PDF menggunakan format <strong>A4 Landscape</strong> dengan <strong>5 KTA per halaman</strong> (5 atas + 5 bawah).
+                PDF menggunakan kertas <strong>20 × 30 cm (landscape 300 × 200 mm)</strong> dengan <strong>5 anggota per halaman</strong> (10 kartu: 5 depan + 5 belakang).
             </li>
 
             <li>
@@ -50,7 +50,7 @@
             </li>
 
             <li>
-                Cetak baris atas dulu, lalu balik kertas untuk baris bawah.
+                Pastikan pengaturan kertas <strong>20 × 30 cm</strong> dan orientasi <strong>Landscape</strong>.
             </li>
 
             <li>

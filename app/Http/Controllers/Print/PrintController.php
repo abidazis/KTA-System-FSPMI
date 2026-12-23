@@ -276,7 +276,7 @@ class PrintController extends Controller
         // Ambil background aktif
         $background = KtaBackground::getActive();
 
-        // 5 KTA per A4 landscape page (5 depan baris atas + 5 belakang baris bawah)
+        // 5 anggota per halaman: 5 depan + 5 belakang (10 kartu) pada kertas 20 x 30 cm landscape
         $pdf = Pdf::loadView('print.batch-pdf', [
             'members' => $ktaData,
             'batch' => $batch,
@@ -288,8 +288,8 @@ class PrintController extends Controller
             'mirror' => $mirror,
         ]);
 
-        // A4 Landscape — 297x210mm — 5 KTA per baris (10 KTA per halaman)
-        $pdf->setPaper('a4', 'landscape');
+        // Kertas 20 x 30 cm (200mm x 300mm), landscape -> halaman 300mm x 200mm.
+        $pdf->setPaper([0, 0, 200 * 72 / 25.4, 300 * 72 / 25.4], 'landscape');
 
         $filename = $batch->batch_number . '-KTA' . ($mirror ? '-MIRROR' : '') . '.pdf';
 

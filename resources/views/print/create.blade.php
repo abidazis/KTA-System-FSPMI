@@ -85,7 +85,7 @@
                 <label for="select-all" style="margin:0;cursor:pointer;font-size:0.875rem;">Pilih Semua</label>
             </div>
             <span style="font-size:0.8rem;color:#64748b;">• Maksimal 100 anggota per batch</span>
-            <span style="font-size:0.8rem;color:#64748b;">• Setiap halaman A4 = 4 KTA (depan + belakang)</span>
+            <span style="font-size:0.8rem;color:#64748b;">• Setiap halaman 20 × 30 cm = 5 anggota (5 depan + 5 belakang)</span>
         </div>
 
         {{-- Filter (separate form, not nested) --}}

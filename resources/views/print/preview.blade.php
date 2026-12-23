@@ -4,10 +4,9 @@
 <style>
 /*
 |--------------------------------------------------------------------------
-| PREVIEW PAGE - 5 KTA PER PAGE (A4 LANDSCAPE)
-| Layout: A4 landscape
-| Row 1: 5 KTA DEPAN berjejer horizontal
-| Row 2: 5 KTA BELAKANG berjejer horizontal
+| PREVIEW PAGE - 5 ANGGOTA PER PAGE (KERTAS 20 x 30 cm LANDSCAPE)
+| Halaman 300 x 200mm: 5 kolom x 2 baris kartu
+| Baris atas: DEPAN · Baris bawah: BELAKANG
 |--------------------------------------------------------------------------
 */
 
@@ -32,7 +31,7 @@
     max-width: 100%;
 }
 
-/* Di layar kecil, halaman A4 (29.7cm) tidak diperkecil agar tetap akurat cetak;
+/* Di layar kecil, halaman 20 x 30 cm tidak diperkecil agar tetap akurat cetak;
    pengguna dapat menggeser secara horizontal. */
 @media (max-width: 1180px) {
     .page-wrapper {
@@ -45,8 +44,8 @@
 }
 
 .preview-page {
-    width: 29.7cm;
-    height: 21cm;
+    width: 300mm;
+    height: 200mm;
     position: relative;
     background: #fff;
     box-shadow: 0 4px 16px rgba(0,0,0,.12);
@@ -198,7 +197,7 @@
     <div class="info-banner">
         <strong>Format Cetak:</strong>
         <ul style="margin:0.5rem 0 0 1.5rem;">
-            <li>A4 Landscape — <strong>5 anggota per halaman</strong> (5 depan + 5 belakang)</li>
+            <li>Kertas 20 × 30 cm (landscape 300 × 200 mm) — <strong>5 anggota per halaman</strong> (5 depan + 5 belakang)</li>
             <li>Ukuran fisik kartu: <strong>56,5 × 88 mm</strong></li>
             <li>Baris atas: <strong>DEPAN</strong> · Baris bawah: <strong>BELAKANG</strong></li>
             <li>Cetak dengan ukuran <strong>Actual Size / 100%</strong></li>
@@ -208,22 +207,23 @@
     @php
         $isPdf = false;
 
-        // Geometri preview (mm) — sama dengan PDF: kartu 56,5mm x 88mm,
-        // 5 kolom x 2 baris di A4 landscape, margin ~5mm di semua sisi.
+        // Geometri halaman (mm) — sama dengan PDF: halaman 300 x 200mm (landscape),
+        // kartu 56,5 x 88mm, margin luar 4mm di semua sisi.
         $previewCardW = 56.5;
         $previewCardH = 88.0;
-        $previewGapX  = 1.1;
-        $previewStep  = $previewCardW + $previewGapX;                 // 57,6mm
-        $previewLeft  = (297 - ((5 * $previewCardW) + (4 * $previewGapX))) / 2;
-        $previewTop   = $previewLeft;
-        $previewGapY  = 210 - (2 * $previewCardH) - (2 * $previewTop); // 23,9mm
-        $previewBackTop = $previewTop + $previewCardH + $previewGapY;
+        $previewOuter = 4;
+        $previewGapX  = (300 - (2 * $previewOuter) - (5 * $previewCardW)) / 4; // 2,375mm
+        $previewStep  = $previewCardW + $previewGapX;                          // 58,875mm
+        $previewLeft  = $previewOuter;
+        $previewTop   = $previewOuter;
+        $previewGapY  = 200 - (2 * $previewOuter) - (2 * $previewCardH);        // 16mm
+        $previewBackTop = $previewTop + $previewCardH + $previewGapY;          // 108mm
 
         $cardScaleX = 56.5 / 54;
         $cardScaleY = 88 / 85.6;
     @endphp
 
-    {{-- 5 KTA per page: row 1 front + row 2 back --}}
+    {{-- 5 anggota per page: row 1 front + row 2 back (kanvas diputar 90°) --}}
     @foreach($members->chunk(5) as $pageIndex => $pageMembers)
         @php $pageMembersArray = $pageMembers->values()->all(); @endphp
         <div class="page-wrapper" id="page-{{ $pageIndex + 1 }}" style="margin-bottom:2rem;">

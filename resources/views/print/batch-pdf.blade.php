@@ -6,19 +6,21 @@
     <style>
         /*
         |--------------------------------------------------------------------------
-        | A4 LANDSCAPE - 10 KARTU PER HALAMAN
+        | KERTAS 20 x 30 cm (LANDSCAPE 300mm x 200mm) - 10 KARTU PER HALAMAN
         |--------------------------------------------------------------------------
-        | Ukuran fisik kartu : 56,5mm x 88mm
-        | Grid               : 5 kolom x 2 baris (5 depan + 5 belakang)
-        | Kertas             : A4 landscape 297mm x 210mm
-        | Margin luar        : ~5mm di semua sisi
+        | Ukuran fisik kartu : 56,5mm x 88mm (portrait)
+        | Kertas             : 300mm x 200mm (lebar 30cm x tinggi 20cm), landscape
+        | Susunan            : 5 kolom x 2 baris (baris atas DEPAN, baris bawah BELAKANG)
         |
-        | 5 kolom : 5 x 56,5mm + 4 x 1,1mm = 286,9mm  -> sisa 10,1mm (5,05mm tiap sisi)
-        | 2 baris : 2 x 88mm + interval 23,9mm = 199,9mm -> sisa 10,1mm (5,05mm atas/bawah)
+        | Semua posisi memakai satuan mm fisik.
+        |
+        | Margin luar 4mm di keempat sisi:
+        | - Arah 5 kolom : 5 x 56,5 + 4 x 2,375 + 2 x 4 = 300mm
+        | - Arah 2 baris : 2 x 88   + 1 x 16    + 2 x 4 = 200mm
         |--------------------------------------------------------------------------
         */
         @page {
-            size: A4 landscape;
+            size: 300mm 200mm;
             margin: 0;
         }
 
@@ -29,8 +31,8 @@
         }
 
         html, body {
-            width: 297mm;
-            height: 210mm;
+            width: 300mm;
+            height: 200mm;
             margin: 0;
             padding: 0;
             background: #fff;
@@ -41,14 +43,48 @@
 
         .page {
             position: relative;
-            width: 297mm;
-            height: 210mm;
+            width: 300mm;
+            height: 200mm;
             overflow: hidden;
             page-break-after: always;
         }
 
         .page:last-child {
             page-break-after: auto;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | MIRROR OUTPUT (khusus kebutuhan cetak tertentu)
+        |--------------------------------------------------------------------------
+        | Halaman dicerminkan kiri-kanan (mirror) mengelilingi sumbu vertikal
+        | tengah halaman. Urutan kartu otomatis terbalik secara visual, persis
+        | seperti opsi "Mirror Image" pada driver printer.
+        | DomPDF 3.x mendukung CSS transform scaleX().
+        |--------------------------------------------------------------------------
+        */
+        .page-mirror {
+            transform: scaleX(-1);
+            -webkit-transform: scaleX(-1);
+            transform-origin: center center;
+            -webkit-transform-origin: center center;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | FLIP VERTIKAL BARIS BAWAH (hanya mode MIRROR)
+        |--------------------------------------------------------------------------
+        | Baris bawah (sisi belakang KTA) di-rotate 180° (scaleX(-1) scaleY(-1)).
+        | Karena berada di dalam scope mirror (scaleX(-1)), komposisinya
+        | menghasilkan flip VERTIKAL murni (scaleY(-1)) — persis mirror ke air:
+        | teks terbaca upside-down, urutan kiri-kanan tidak berubah.
+        |--------------------------------------------------------------------------
+        */
+        .row-flip-y {
+            transform: scaleX(-1) scaleY(-1);
+            -webkit-transform: scaleX(-1) scaleY(-1);
+            transform-origin: center center;
+            -webkit-transform-origin: center center;
         }
 
         .kta-card {
@@ -164,40 +200,6 @@
                 print-color-adjust: exact !important;
             }
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | MIRROR OUTPUT (khusus kebutuhan cetak tertentu)
-        |--------------------------------------------------------------------------
-        | Seluruh halaman dicerminkan kiri-kanan (mirror) mengelilingi sumbu
-        | vertikal tengah halaman. Urutan kartu otomatis terbalik secara visual,
-        | persis seperti opsi "Mirror Image" pada driver printer.
-        | DomPDF 3.x mendukung CSS transform scaleX().
-        |--------------------------------------------------------------------------
-        */
-        .page-mirror {
-            transform: scaleX(-1);
-            -webkit-transform: scaleX(-1);
-            transform-origin: center center;
-            -webkit-transform-origin: center center;
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | FLIP VERTIKAL BARIS BAWAH (hanya mode MIRROR)
-        |--------------------------------------------------------------------------
-        | Baris bawah (sisi belakang KTA) di-rotate 180° (scaleX(-1) scaleY(-1)).
-        | Karena berada di dalam scope page-mirror (scaleX(-1)), komposisinya
-        | menghasilkan flip VERTIKAL murni (scaleY(-1)) — persis mirror ke air:
-        | teks terbaca upside-down, urutan kiri-kanan tidak berubah.
-        |--------------------------------------------------------------------------
-        */
-        .row-flip-y {
-            transform: scaleX(-1) scaleY(-1);
-            -webkit-transform: scaleX(-1) scaleY(-1);
-            transform-origin: center center;
-            -webkit-transform-origin: center center;
-        }
     </style>
 </head>
 <body>
@@ -210,33 +212,28 @@
     |--------------------------------------------------------------------------
     | GEOMETRI HALAMAN & KARTU (mm)
     |--------------------------------------------------------------------------
-    | Semua posisi memakai satuan fisik mm agar hasil cetak 1:1.
-    | Margin luar dibuat sama ~5mm di keempat sisi: lebar grid kolom
-    | menentukan margin horizontal, lalu sisa tinggi halaman dipakai sebagai
-    | interval antar-baris (depan <-> belakang) sehingga margin atas/bawah
-    | sama dengan margin kiri/kanan.
+    | Halaman 300mm x 200mm (kertas 20 x 30 cm landscape).
+    | Margin luar 4mm di semua sisi; sisa ruang dibagi ke interval antar kartu.
     */
-    $contentWidth  = 297;   // lebar halaman A4 landscape
-    $contentHeight = 210;   // tinggi halaman A4 landscape
+    $pageWidth  = 300;
+    $pageHeight = 200;
 
     $cardWidth  = 56.5;
     $cardHeight = 88.0;
-    $columnGap  = 1.1;
 
-    $gridWidth = (5 * $cardWidth) + (4 * $columnGap);   // 286.9mm
+    $outerMargin = 4; // margin luar (kiri/kanan/atas/bawah)
 
-    // Margin horizontal (kiri/kanan) -> dipakai juga untuk atas/bawah
-    $outerMargin = ($contentWidth - $gridWidth) / 2;    // 5.05mm
+    // Arah 5 kolom: 5 x 56,5mm
+    $columnGap = ($pageWidth - (2 * $outerMargin) - (5 * $cardWidth)) / 4; // 2.375mm
+    // Arah 2 baris: 2 x 88mm
+    $rowGap = $pageHeight - (2 * $outerMargin) - (2 * $cardHeight);        // 16mm
 
-    // Interval antar-baris = sisa tinggi setelah 2 kartu + margin atas/bawah
-    $rowGap = $contentHeight - (2 * $cardHeight) - (2 * $outerMargin); // 23.9mm
+    $gridLeft = $outerMargin;                           // 4mm
+    $gridTop  = $outerMargin;                           // 4mm
 
-    $gridLeft = $outerMargin;                           // 5.05mm
-    $gridTop  = $outerMargin;                           // 5.05mm
-
-    $columnStep = $cardWidth + $columnGap;              // 57.6mm
+    $columnStep = $cardWidth + $columnGap;              // 58.875mm
     $frontTop   = $gridTop;
-    $backTop    = $gridTop + $cardHeight + $rowGap;     // 116.95mm
+    $backTop    = $gridTop + $cardHeight + $rowGap;     // 108mm
 
     // Desain internal kartu dikalibrasi untuk 54mm x 85,6mm.
     // Skala non-uniform ini memetakan seluruh posisi/ukuran field agar pas
@@ -250,51 +247,51 @@
 @php $pageMembersArray = $pageMembers->values()->all(); @endphp
 <div class="page{{ $mirror ? ' page-mirror' : '' }}">
 
-    {{-- ROW 1: 5 KTA DEPAN berjejer horizontal --}}
-    @foreach([0, 1, 2, 3, 4] as $i)
-        @if(isset($pageMembersArray[$i]))
-            @php
-                $kta = $pageMembersArray[$i];
-                $member = $kta['member'];
-                $ketua = $kta['ketua'];
-                $sekretaris = $kta['sekretaris'];
-                $ttd_ketua_path = $kta['ttd_ketua_path'] ?? null;
-                $ttd_sekretaris_path = $kta['ttd_sekretaris_path'] ?? null;
-                $foto_path = $kta['foto_path'] ?? null;
-                $stempel_path = $kta['stempel_path'] ?? null;
-                $side = 'front';
-            @endphp
-            <div style="position:absolute; left:{{ round($gridLeft + $i * $columnStep, 3) }}mm; top:{{ round($frontTop, 3) }}mm;">
-                @include('print.partials.kta-card-v2', [
-                    'cardScaleX' => $cardScaleX,
-                    'cardScaleY' => $cardScaleY,
-                ])
-            </div>
-        @endif
-    @endforeach
+        {{-- ROW 1: 5 KTA DEPAN berjejer horizontal --}}
+        @foreach([0, 1, 2, 3, 4] as $i)
+            @if(isset($pageMembersArray[$i]))
+                @php
+                    $kta = $pageMembersArray[$i];
+                    $member = $kta['member'];
+                    $ketua = $kta['ketua'];
+                    $sekretaris = $kta['sekretaris'];
+                    $ttd_ketua_path = $kta['ttd_ketua_path'] ?? null;
+                    $ttd_sekretaris_path = $kta['ttd_sekretaris_path'] ?? null;
+                    $foto_path = $kta['foto_path'] ?? null;
+                    $stempel_path = $kta['stempel_path'] ?? null;
+                    $side = 'front';
+                @endphp
+                <div style="position:absolute; left:{{ round($gridLeft + $i * $columnStep, 3) }}mm; top:{{ round($frontTop, 3) }}mm;">
+                    @include('print.partials.kta-card-v2', [
+                        'cardScaleX' => $cardScaleX,
+                        'cardScaleY' => $cardScaleY,
+                    ])
+                </div>
+            @endif
+        @endforeach
 
-    {{-- ROW 2: 5 KTA BELAKANG berjejer horizontal (di-flip atas-bawah saat mode mirror) --}}
-    @foreach([0, 1, 2, 3, 4] as $i)
-        @if(isset($pageMembersArray[$i]))
-            @php
-                $kta = $pageMembersArray[$i];
-                $member = $kta['member'];
-                $ketua = $kta['ketua'];
-                $sekretaris = $kta['sekretaris'];
-                $ttd_ketua_path = $kta['ttd_ketua_path'] ?? null;
-                $ttd_sekretaris_path = $kta['ttd_sekretaris_path'] ?? null;
-                $foto_path = $kta['foto_path'] ?? null;
-                $stempel_path = $kta['stempel_path'] ?? null;
-                $side = 'back';
-            @endphp
-            <div class="{{ $mirror ? 'row-flip-y' : '' }}" style="position:absolute; left:{{ round($gridLeft + $i * $columnStep, 3) }}mm; top:{{ round($backTop, 3) }}mm;">
-                @include('print.partials.kta-card-v2', [
-                    'cardScaleX' => $cardScaleX,
-                    'cardScaleY' => $cardScaleY,
-                ])
-            </div>
-        @endif
-    @endforeach
+        {{-- ROW 2: 5 KTA BELAKANG berjejer horizontal (di-flip atas-bawah saat mode mirror) --}}
+        @foreach([0, 1, 2, 3, 4] as $i)
+            @if(isset($pageMembersArray[$i]))
+                @php
+                    $kta = $pageMembersArray[$i];
+                    $member = $kta['member'];
+                    $ketua = $kta['ketua'];
+                    $sekretaris = $kta['sekretaris'];
+                    $ttd_ketua_path = $kta['ttd_ketua_path'] ?? null;
+                    $ttd_sekretaris_path = $kta['ttd_sekretaris_path'] ?? null;
+                    $foto_path = $kta['foto_path'] ?? null;
+                    $stempel_path = $kta['stempel_path'] ?? null;
+                    $side = 'back';
+                @endphp
+                <div class="{{ $mirror ? 'row-flip-y' : '' }}" style="position:absolute; left:{{ round($gridLeft + $i * $columnStep, 3) }}mm; top:{{ round($backTop, 3) }}mm;">
+                    @include('print.partials.kta-card-v2', [
+                        'cardScaleX' => $cardScaleX,
+                        'cardScaleY' => $cardScaleY,
+                    ])
+                </div>
+            @endif
+        @endforeach
 
 </div>
 @endforeach
